@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Shoply — Full E‑Commerce Demo</title>
+<link rel="preconnect" href="https://fonts.gstatic.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0f1724; 
+  --card:#111827;
+  --muted:#9CA3AF;
+  --accent:#b4e1ff;
+  --glass: rgba(255,255,255,0.04);
+  --glass-2: rgba(255,255,255,0.03);
+}
+
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,'Helvetica Neue',Arial; margin:0; background:linear-gradient(180deg,#071023 0%, #0b1220 60%); color:#e6eef8; min-height:100vh;}
+.light{ --bg:#f6f9fc; --card:#ffffff; --muted:#999b9e; --accent:#462777; --glass: rgba(15,23,42,0.03); --glass-2: rgba(15,23,42,0.02); color:#0b1220; background:linear-gradient(180deg,#f8fafc 0%, #eef2f7 60%); }
+.container{max-width:1200px;margin:0 auto;padding:20px}
+.header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,var(--accent),#06b6d4);display:flex;align-items:center;justify-content:center;font-weight:800;color:white}
+.site-title{font-weight:700;font-size:18px}
+.searchbar{flex:1;display:flex;align-items:center;gap:8px;background:var(--glass);padding:8px;border-radius:12px;backdrop-filter: blur(6px);}
+.searchbar input{flex:1;background:transparent;border:0;outline:0;color:inherit;padding:8px}
+.icon-btn{background:var(--card);border-radius:10px;padding:8px;display:inline-flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,0.03)}
+.top-actions{display:flex;gap:12px;align-items:center}
+.btn-primary{background:linear-gradient(90deg,var(--accent),#06b6d4);color:white;padding:10px 14px;border-radius:10px;border:0;cursor:pointer;font-weight:600}
+.grid{display:grid;grid-template-columns:260px 1fr;gap:20px;margin-top:20px}
+.sidebar{background:var(--card);padding:16px;border-radius:14px;box-shadow: 0 6px 18px rgba(2,6,23,0.6);}
+.sidebar h4{margin:0 0 8px 0}
+.category-btn{display:block;padding:10px;border-radius:10px;margin-bottom:8px;border:1px solid transparent;background:var(--glass-2);cursor:pointer;text-align:left}
+.category-btn.active{background:linear-gradient(90deg, rgba(124,58,237,0.12), rgba(6,182,212,0.06));border-color:rgba(124,58,237,0.25)}
+.product-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}
+.card{background:var(--card);border-radius:14px;padding:12px;box-shadow: 0 6px 16px rgba(2,6,23,0.6);position:relative;overflow:hidden}
+.img-wrap{height:160px;border-radius:8px;background:linear-gradient(180deg,#111 0%, #1f2937 100%);display:flex;align-items:center;justify-content:center;margin-bottom:12px}
+.price{font-weight:700}
+.small{font-size:13px;color:var(--muted)}
+.card-actions{display:flex;gap:8px;margin-top:10px}
+.qty-control{display:flex;align-items:center;border-radius:10px;padding:6px;background:var(--glass)}
+.qty-control button{background:transparent;border:0;color:inherit;padding:6px;cursor:pointer}
+.add-btn{background:linear-gradient(90deg,var(--accent),#06b6d4);border:0;color:white;padding:8px 10px;border-radius:10px;cursor:pointer}
+.cart-panel{position:fixed;top:0;right:0;height:100vh;width:360px;transform:translateX(440px);transition:transform .32s;box-shadow:-12px 20px 40px rgba(2,6,23,0.5);z-index:60}
+.cart-panel.open{transform:translateX(0)}
+.cart-inner{background:var(--card);height:100%;padding:18px;border-radius:14px 0 0 14px}
+.cart-item{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.03)}
+.cart-item img{width:56px;height:56px;border-radius:8px;object-fit:cover}
+.checkout{position:fixed;right:380px;bottom:28px;background:linear-gradient(90deg,var(--accent),#06b6d4);padding:12px 18px;border-radius:12px;color:white;cursor:pointer}
+/* Responsive */
+@media(max-width:900px){.grid{grid-template-columns:1fr} .cart-panel{width:100%;}.cart-panel.open{transform:translateX(0)} .checkout{right:22px}}
+/* Modal */
+.modal-backdrop{position:fixed;inset:0;background:rgba(3,7,18,0.6);display:none;align-items:center;justify-content:center;z-index:80}
+.modal{background:var(--card);padding:20px;border-radius:12px;width:420px;box-shadow:0 10px 30px rgba(2,6,23,0.6)}
+/* Product details layout */
+.details{display:flex;gap:20px}
+.details .left{flex:1}
+.details .right{width:320px}
+/* Admin dashboard simple */
+.admin{display:flex;flex-direction:column;gap:12px}
+.stat{background:var(--card);padding:12px;border-radius:12px}
+/* neumorphism/glass touches */
+.neumo{box-shadow: 6px 6px 16px rgba(0,0,0,0.6), -6px -6px 16px rgba(255,255,255,0.02)}
+/* small helpers */
+.text-muted{color:var(--muted)}
+.toggle{display:inline-flex;align-items:center;gap:8px;padding:6px 8px;border-radius:999px;background:var(--glass);cursor:pointer}
+.spinner{width:48px;height:48px;border-radius:50%;border:5px solid rgba(255,255,255,0.06);border-top-color:var(--accent);animation:spin 1s linear infinite;margin:auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+.email-preview{background:var(--card);padding:12px;border-radius:12px}
+</style>
+</head>
+<body class="">
+<div class="container">
+  <header class="header">
+    <div class="brand">
+      <div class="logo">S</div>
+      <div>
+        <div class="site-title">Shoply</div>
+        <div class="small">A polished demo e‑commerce UI</div>
+      </div>
+    </div>
+
+    <div class="searchbar" role="search">
+      <input id="searchInput" placeholder="Search products, e.g. headphones" aria-label="Search products">
+      <select id="categorySelect" style="border:0;background:transparent;color:inherit;padding:6px;border-radius:8px">
+        <option value="all">All Categories</option>
+      </select>
+      <button class="icon-btn" onclick="toggleTheme()" title="Toggle theme">🌓</button>
+    </div>
+
+    <div class="top-actions">
+      <button class="icon-btn" onclick="openAccount()">👤 Login</button>
+      <button class="icon-btn" onclick="openAdmin()">⚙️ Admin</button>
+      <button class="icon-btn" id="cartBtn" onclick="toggleCart()">🛒 <span id="cartCount" style="margin-left:6px">0</span></button>
+    </div>
+  </header>
+
+  <div class="grid">
+    <aside class="sidebar">
+      <h4>Categories</h4>
+      <div id="categoryList"></div>
+
+      <h4 style="margin-top:14px">Filters</h4>
+      <label class="small"><input type="checkbox" id="inStockOnly"> In stock only</label>
+      <div style="margin-top:12px" class="small text-muted">Sort</div>
+      <select id="sortSelect" style="width:100%;margin-top:6px;padding:8px;border-radius:8px;border:0;background:var(--glass)">
+        <option value="recommended">Recommended</option>
+        <option value="price-asc">Price low → high</option>
+        <option value="price-desc">Price high → low</option>
+      </select>
+
+      <h4 style="margin-top:14px">Quick tips</h4>
+      <div class="small text-muted">Tap a product to open details. Use the cart to adjust quantities or remove items.</div>
+
+    </aside>
+
+    <main>
+      <div id="productGrid" class="product-grid"></div>
+    </main>
+  </div>
+</div>
+
+<!-- Cart Panel -->
+<div id="cartPanel" class="cart-panel">
+  <div class="cart-inner">
+    <h3>Your Cart</h3>
+    <div id="cartItemsArea" style="margin-top:12px"></div>
+    <div style="margin-top:14px;display:flex;justify-content:space-between;align-items:center">
+      <div class="small text-muted">Subtotal</div>
+      <div id="subtotal" style="font-weight:700">$0.00</div>
+    </div>
+    <button class="btn-primary" style="width:100%;margin-top:12px" onclick="openCheckout()">Proceed to checkout</button>
+    <button style="margin-top:8px;width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent" onclick="clearCart()">Clear cart</button>
+  </div>
+</div>
+<button id="checkoutFab" class="checkout" onclick="toggleCart()">Open cart</button>
+
+<!-- Modals/backdrops -->
+<div id="modalBackdrop" class="modal-backdrop">
+  <div id="modalRoot"></div>
+</div>
+
+<script>
+
+const mockDB = {
+  products: [
+    { id:1, name:'Wireless Headphones', price:79.99, category:'Electronics', desc:'Rich bass, noise reduction.', img:'https://picsum.photos/seed/h1/600/400', stock:12 },
+    { id:2, name:'Smartwatch Pro', price:199.00, category:'Electronics', desc:'Health tracking + GPS.', img:'https://picsum.photos/seed/h2/600/400', stock:5 },
+    { id:3, name:'Comfy Sneakers', price:89.50, category:'Shoes', desc:'All‑day comfort.', img:'https://picsum.photos/seed/h3/600/400', stock:20 },
+    { id:4, name:'Denim Jacket', price:119.00, category:'Apparel', desc:'Classic fit.', img:'https://picsum.photos/seed/h4/600/400', stock:6 },
+    { id:5, name:'Leather Wallet', price:49.00, category:'Accessories', desc:'Slim profile.', img:'https://picsum.photos/seed/h5/600/400', stock:15 },
+    { id:6, name:'Sunglasses', price:59.00, category:'Accessories', desc:'UV protection.', img:'https://picsum.photos/seed/h6/600/400', stock:0 },
+  ],
+  users: [ {id:1,name:'Demo User',email:'demo@shoply.test',password:'demo'} ],
+  orders: []
+};
+
+
+let state = {
+  cart: [],
+  theme:'dark',
+  currentView: 'shop',
+  currentProduct: null,
+  user: null
+};
+
+const $ = sel => document.querySelector(sel);
+const el = (t,attrs={},...children)=>{const n=document.createElement(t);Object.entries(attrs).forEach(([k,v])=>{if(k.startsWith('on')) n.addEventListener(k.slice(2),v); else n.setAttribute(k,v)});children.flat().forEach(c=>{n.append(typeof c==='string'?document.createTextNode(c):c)});return n}
+
+function format(n){return '$'+n.toFixed(2)}
+
+function init(){
+  populateCategories();
+  renderProducts();
+  attachSearch();
+  updateCartUI();
+  
+  const catSel = document.getElementById('categorySelect');
+  const cats = ['all',...new Set(mockDB.products.map(p=>p.category))];
+  catSel.innerHTML = cats.map(c=>`<option value="${c}">${c}</option>`).join('');
+  document.getElementById('modalBackdrop').addEventListener('click',(e)=>{if(e.target.id==='modalBackdrop') closeModal();})
+}
+
+function populateCategories(){
+  const root = document.getElementById('categoryList');
+  const cats = ['All',...new Set(mockDB.products.map(p=>p.category))];
+  root.innerHTML = cats.map((c,i)=>`<button class="category-btn ${i===0?'active':''}" data-cat="${c==='All'?'all':c}">${c}</button>`).join('');
+  root.querySelectorAll('.category-btn').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.category-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');filterProducts()}))
+}
+
+function renderProducts(){
+  const grid = document.getElementById('productGrid');
+  const q = document.getElementById('searchInput').value.trim().toLowerCase();
+  const selectedCat = document.querySelector('.category-btn.active')?.dataset.cat || 'all';
+  const inStockOnly = document.getElementById('inStockOnly').checked;
+  const sort = document.getElementById('sortSelect').value;
+
+  let list = mockDB.products.filter(p=> (selectedCat==='all' || p.category===selectedCat) && p.name.toLowerCase().includes(q));
+  if(inStockOnly) list = list.filter(p=>p.stock>0);
+  if(sort==='price-asc') list.sort((a,b)=>a.price-b.price);
+  if(sort==='price-desc') list.sort((a,b)=>b.price-a.price);
+
+  grid.innerHTML = list.map(p=>`
+    <div class="card" tabindex="0" onclick="openProduct(${p.id})">
+      <div class="img-wrap"><img src="${p.img}" alt="${p.name}" style="max-width:100%;height:100%;object-fit:cover;border-radius:8px"/></div>
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <div>
+          <div style="font-weight:700">${p.name}</div>
+          <div class="small text-muted">${p.category} • <span class="small">${p.stock>0?p.stock+' in stock':'Out of stock'}</span></div>
+        </div>
+        <div class="price">${format(p.price)}</div>
+      </div>
+      <div class="card-actions">
+        <div class="qty-control" onclick="event.stopPropagation()">
+          <button onclick="decrementPreview(${p.id})">-</button>
+          <div id="preview-qty-${p.id}" style="min-width:28px;text-align:center">1</div>
+          <button onclick="incrementPreview(${p.id})">+</button>
+        </div>
+        <button class="add-btn" onclick="event.stopPropagation(); addToCart(${p.id}, parseInt(document.getElementById('preview-qty-${p.id}').textContent))">Add</button>
+      </div>
+    </div>`).join('');
+}
+
+function incrementPreview(id){const el=document.getElementById('preview-qty-'+id);el.textContent = parseInt(el.textContent)+1}
+function decrementPreview(id){const el=document.getElementById('preview-qty-'+id);if(parseInt(el.textContent)>1) el.textContent = parseInt(el.textContent)-1}
+
+function attachSearch(){document.getElementById('searchInput').addEventListener('input',renderProducts);document.getElementById('categorySelect').addEventListener('change',(e)=>{document.querySelectorAll('.category-btn').forEach(b=>b.classList.remove('active'));const val=e.target.value;document.querySelectorAll('.category-btn').forEach(b=>{if(b.dataset.cat===val) b.classList.add('active')});renderProducts()});document.getElementById('inStockOnly').addEventListener('change',renderProducts);document.getElementById('sortSelect').addEventListener('change',renderProducts)}
+
+function addToCart(productId, qty=1){const p = mockDB.products.find(x=>x.id===productId); if(!p) return; const existing = state.cart.find(i=>i.id===productId); if(existing){existing.qty += qty;} else {state.cart.push({id:p.id,name:p.name,price:p.price,qty})} updateCartUI(); showToast('Added to cart')}
+function updateCartUI(){document.getElementById('cartCount').textContent = state.cart.reduce((s,i)=>s+i.qty,0); const area = document.getElementById('cartItemsArea'); if(state.cart.length===0){area.innerHTML='<div class="text-muted">Cart is empty</div>'} else {area.innerHTML = state.cart.map(item=>`<div class='cart-item'><img src='${mockDB.products.find(p=>p.id===item.id).img}' /><div style="flex:1"><div style="font-weight:600">${item.name}</div><div class="small text-muted">${format(item.price)} • Qty: <input style='width:48px;margin-left:6px' type='number' min='1' value='${item.qty}' onchange='changeQty(${item.id},this.value)'></div></div><div><div style='font-weight:700'>${format(item.price*item.qty)}</div><div style='margin-top:6px'><button onclick="removeFromCart(${item.id})" style='background:transparent;border:0;color:#f88;cursor:pointer'>Remove</button></div></div></div>`).join('') }
+  document.getElementById('subtotal').textContent = format(state.cart.reduce((s,i)=>s+i.price*i.qty,0)) }
+function changeQty(id,val){const item=state.cart.find(i=>i.id===id); if(item){item.qty = Math.max(1,parseInt(val)||1); updateCartUI()}} function removeFromCart(id){state.cart = state.cart.filter(i=>i.id!==id); updateCartUI()} function clearCart(){state.cart = []; updateCartUI(); toggleCart(false)}
+
+function toggleCart(force){const panel=document.getElementById('cartPanel'); if(typeof force==='boolean'){panel.classList.toggle('open',force)} else panel.classList.toggle('open')}
+
+function openProduct(id){const p = mockDB.products.find(x=>x.id===id); state.currentProduct = p; openModal(renderProductDetails(p))}
+function renderProductDetails(p){ return el('div',{class:'modal'},[
+  el('div',{}, el('h2',{},p.name)),
+  el('div',{class:'details'},[
+    el('div',{class:'left'}, el('img',{src:p.img,style:'width:100%;border-radius:8px;margin-bottom:12px'}), el('div',{},el('div',{style:'font-weight:700'},format(p.price)), el('div',{class:'small text-muted'},p.category+' • '+(p.stock>0?p.stock+' available':'Out of stock')))),
+    el('div',{class:'right'}, el('div',{},el('div',{style:'margin-bottom:8px'},p.desc)), el('div',{}, el('label',{},'Quantity'), el('input',{type:'number',value:1,min:1,id:'detailQty',style:'width:80px;margin-left:8px;padding:6px;border-radius:8px;border:0'})), el('div',{style:'margin-top:12px'}, el('button',{class:'add-btn',onclick:()=>{const q = parseInt(document.getElementById('detailQty').value||1); addToCart(p.id,q); closeModal()}},'Add to cart'), el('button',{style:'margin-left:8px',onclick:()=>{closeModal(); openProductReviews(p.id)}},'Reviews')))
+  ])
+]) }
+
+function openModal(content){const root = document.getElementById('modalRoot'); document.getElementById('modalBackdrop').style.display='flex'; root.innerHTML=''; if(typeof content === 'string') root.innerHTML = content; else root.appendChild(content);}
+function closeModal(){document.getElementById('modalBackdrop').style.display='none'; document.getElementById('modalRoot').innerHTML='';}
+
+function openCheckout(){ if(state.cart.length===0){showToast('Cart is empty'); return;} closeModal(); toggleCart(false); openModal(renderCheckout()) }
+function renderCheckout(){ const total = state.cart.reduce((s,i)=>s+i.price*i.qty,0); const node = el('div',{class:'modal'},[ el('h3',{},'Checkout'), el('div',{}, el('div',{}, 'Total: '+format(total))), el('div',{style:'margin-top:8px'}, el('input',{placeholder:'Full name',id:'checkoutName',style:'width:100%;padding:8px;border-radius:8px;border:0;margin-bottom:8px'})), el('div',{style:'margin-top:8px'}, el('input',{placeholder:'Email',id:'checkoutEmail',style:'width:100%;padding:8px;border-radius:8px;border:0'})), el('div',{style:'margin-top:12px'}, el('button',{class:'btn-primary',onclick:()=>startPaymentProcess(node)}, 'Pay Now')) ]); return node }
+
+function startPaymentProcess(modalNode){ // show processing animation then complete order
+  modalNode.innerHTML = `<div style="text-align:center"><div class='spinner'></div><div style='margin-top:12px;font-weight:700'>Processing payment</div><div class='small text-muted' style='margin-top:6px'>Securely contacting payment gateway…</div></div>`;
+  setTimeout(()=>{ completeOrder(); closeModal(); }, 1600);
+}
+
+function completeOrder(){ const order = {id:Math.floor(Math.random()*900000)+100000, items:state.cart.slice(), total:state.cart.reduce((s,i)=>s+i.price*i.qty,0), date: new Date().toISOString(), user: state.user||{name:'Guest',email:'guest@local'}}; mockDB.orders.push(order); sendConfirmationEmail(order); state.cart = []; updateCartUI(); showOrderConfirmation(order);} 
+
+function sendConfirmationEmail(order){ // simulate email preview
+  const content = `To: ${order.user.email}\nSubject: Order #${order.id} confirmed\n\nHi ${order.user.name},\n\nThanks for your order. Summary:\n${order.items.map(it=>`- ${it.name} x${it.qty} — ${format(it.price*it.qty)}`).join('\n')}\n\nTotal: ${format(order.total)}\nOrder ID: ${order.id}\n\nWe will send shipping updates shortly.\n\n— Shoply Team`;
+  // show modal with email preview
+  openModal(el('div',{}, el('h3',{},'Email Preview'), el('pre',{class:'email-preview',style:'white-space:pre-wrap'},content), el('div',{style:'marginTop:12px;display:flex;gap:8px'}, el('button',{class:'btn-primary',onclick:closeModal},'Close')) )) }
+
+function showOrderConfirmation(order){ openModal(`<div class="modal"><h3>Order confirmed</h3><div style='margin-top:8px'>Order #${order.id} • ${format(order.total)}</div><div style='margin-top:12px'><button class='btn-primary' onclick='closeModal()'>Close</button></div></div>`); }
+
+function showToast(msg,d=1400){ const t = el('div',{style:'position:fixed;bottom:20px;left:20px;background:var(--card);padding:10px 12px;border-radius:8px;box-shadow:0 8px 20px rgba(0,0,0,0.4);'},msg); document.body.appendChild(t); setTimeout(()=>t.style.opacity=0, d-200); setTimeout(()=>t.remove(), d) }
+
+function openAccount(){ openModal(renderAccount()) }
+function renderAccount(){
+  return el('div',{class:'modal'}, [
+    el('h3',{}, state.user ? ('Account — '+state.user.name) : 'Login'),
+    el('div',{style:'margin-top:8px'},
+      state.user
+        ? el('div',{},
+            el('div',{class:'small text-muted'}, state.user.email),
+            el('div',{style:'margin-top:12px'}, el('button',{onclick:logout,class:'btn-primary'},'Logout'))
+          )
+        : el('div',{},
+            el('input',{placeholder:'Email',id:'loginEmail',style:'width:100%;padding:8px;border-radius:8px;border:0'}),
+            el('input',{placeholder:'Password',id:'loginPass',type:'password',style:'width:100%;padding:8px;border-radius:8px;border:0;margin-top:8px'}),
+            el('div',{style:'margin-top:8px;display:flex;gap:8px'},
+              el('button',{class:'btn-primary',onclick:login},'Login'),
+              el('button',{onclick:()=>{closeModal(); openAccountSignup();}, style:'padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.06)'},'Sign up')
+            )
+          )
+    )
+  ])
+}
+
+function openAccountSignup(){
+  openModal(el('div',{class:'modal'}, [
+    el('h3',{},'Create account'),
+    el('div',{},
+      el('input',{placeholder:'Full name',id:'signupName',style:'width:100%;padding:8px;border-radius:8px;border:0'}),
+      el('input',{placeholder:'Email',id:'signupEmail',style:'width:100%;padding:8px;border-radius:8px;border:0;margin-top:8px'}),
+      el('input',{placeholder:'Password',id:'signupPass',type:'password',style:'width:100%;padding:8px;border-radius:8px;border:0;margin-top:8px'}),
+      el('div',{style:'margin-top:8px'}, el('button',{class:'btn-primary',onclick:signup},'Create account'))
+    )
+  ]))
+}
+function login(){ const e=document.getElementById('loginEmail').value; const p=document.getElementById('loginPass').value; const u = mockDB.users.find(x=>x.email===e && x.password===p); if(u){ state.user = u; closeModal(); showToast('Logged in as '+u.name) } else showToast('Invalid credentials') }
+function signup(){ const n=document.getElementById('signupName').value; const e=document.getElementById('signupEmail').value; const p=document.getElementById('signupPass').value; if(!n||!e||!p){showToast('Please fill fields'); return;} const u={id:mockDB.users.length+1,name:n,email:e,password:p}; mockDB.users.push(u); state.user = u; closeModal(); showToast('Account created') }
+function logout(){ state.user=null; closeModal(); showToast('Logged out') }
+
+function openAdmin(){ openModal(renderAdmin()) }
+function renderAdmin(){ const orders = mockDB.orders; return el('div',{class:'modal'}, [ el('h3',{},'Admin Dashboard'), el('div',{class:'admin'}, el('div',{class:'stat'}, 'Total products: '+mockDB.products.length), el('div',{class:'stat'}, 'Total orders: '+orders.length), el('div',{class:'stat'}, orders.length? orders.map(o=>`Order ${o.id} — ${format(o.total)}`).join('<br/>') : 'No orders yet') ) ]) }
+
+function openProductReviews(id){ openModal(`<div class='modal'><h3>Reviews</h3><div class='small text-muted'>No reviews yet.</div><div style='margin-top:12px'><button class='btn-primary' onclick='closeModal()'>Close</button></div></div>`) }
+
+function toggleTheme(){ document.body.classList.toggle('light'); state.theme = document.body.classList.contains('light') ? 'light' : 'dark' }
+
+function elString(html){ const tmp=document.createElement('div'); tmp.innerHTML=html; return tmp.firstElementChild }
+
+function showOrderList(){ openModal(renderAdmin()) }
+
+init();
+</script>
+</body>
+</html>
